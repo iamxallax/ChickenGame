@@ -160,7 +160,7 @@ def fitness(board, weights):
     total += contrasting_score * weights[1]
     total += matching_adjacent_score * weights[2]
     total += matching_seperated_score * weights[3]
-    total += chickens_count_score * weights[4]
+    # total -= chickens_count_score * weights[4]
     total += hole_score * weights[5]
     return total
 

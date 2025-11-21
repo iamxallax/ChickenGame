@@ -2,8 +2,9 @@ import random
 import copy
 
 class Board:
-    def __init__(self, board=None):
+    def __init__(self, board=None, saved=None):
         self.board = board or [[0] * 6 for i in range(6)]
+        self.saved = saved or 0
     
     def __gt__(self, other):
         return True
@@ -38,7 +39,7 @@ class Board:
         if move[1] == 1:
             board_copy[y-1][x] = move[0][1]
         
-        return Board(board_copy)
+        return Board(board_copy, self.saved)
 
     def is_place_legal(self, move:tuple, location:tuple):
         x, y = location
@@ -97,9 +98,8 @@ class Board:
                 save_list.append((y, x))
 
         for y, x in save_list:
+            self.saved += 1
             self.board[y][x] = 0
-        
-        return self
 
 def save_chickens_row(row, index):
     save_list = []
@@ -152,7 +152,8 @@ def loop():
             x, y = int(rep[0]), int(rep[1])
             works = board.is_place_legal(move, (x, y))
         board = board.place(move, (x, y))
-        board = board.save_chickens()
+        board.save_chickens()
+        print(board.saved)
 
 if __name__ == '__main__':
     loop()

@@ -45,26 +45,21 @@ def run_game(creature, avg_game_length):
     score_list = []
     for i in range(avg_game_length):
         board = Board()
-        turns = 0
         genes = creature.genes
         game_running = True
         while game_running:
             move = get_move(board)
-            turns += 1
             if move:
                 moves = board.get_all_options(move)
                 scores = [fitness(new_board, genes) for new_board in moves]
                 board = sorted(zip(scores, moves), reverse=True)[0][1]
-                board = board.save_chickens()
+                board.save_chickens()
                 #board.pretty_print()
             else:
                 game_running = move
-        score_list.append(turns)
-    return (statistics.mean(score_list), creature)
-
-                
-
-                
+        score_list.append(board.saved)
+    # cv = statistics.stdev(score_list) / statistics.mean(score_list)
+    return (max(score_list), creature)
 
 class Creature(Generation):
     def __init__(self, genes=None, num_genes=6):

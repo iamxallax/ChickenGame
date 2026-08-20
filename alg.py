@@ -9,6 +9,7 @@ def test_eval_edges1():
     assert eval_edges(board) == 3
 
 def eval_edges(board):
+    # returns a count on how many chickens are adjacent to an edge
     count = 0
     for y, row in enumerate(board.board):
         for x, item in enumerate(row):
@@ -39,6 +40,7 @@ def test_eval_matching_adjacent2():
     assert eval_matching_adjacent(board) == 3
 
 def eval_matching_adjacent(board):
+    # returns a count of how many chickens are adjacent to another chicken of the same type
     count = 0
     for y, row in enumerate(board.board):
         for x, item in enumerate(row):
@@ -48,6 +50,32 @@ def eval_matching_adjacent(board):
                         count += 1
                 if y != 5:
                     if board.get(x, y + 1) == item:
+                        count += 1
+    return count
+
+def test_eval_three_in_a_row1():
+    board = Board()
+    board.board[1][1] = 1
+    board.board[2][1] = 1
+    board.board[3][1] = 1
+    board.board[1][2] = 1
+    board.board[1][3] = 1
+    board.board[5][3] = 1
+    board.board[5][4] = 1
+    board.board[5][5] = 1
+    assert eval_three_in_a_row(board) == 3
+
+def eval_three_in_a_row(board):
+    # returns a count of how many chickens are in a row of three with two other chickens of the same type
+    count = 0
+    for y, row in enumerate(board.board):
+        for x, item in enumerate(row):
+            if item != 0:
+                if x < 4:
+                    if board.get(x + 1, y) == item and board.get(x + 2, y) == item :
+                        count += 1
+                if y < 4:
+                    if board.get(x, y + 1) == item and board.get(x, y + 1) == item:
                         count += 1
     return count
 
@@ -65,6 +93,7 @@ def test_eval_matching_seperated2():
     assert eval_matching_seperated(board) == 1
 
 def eval_matching_seperated(board):
+    # returns a count of chickens exactly two tiles away in any cardinal direction from another chicken of the same type
     count = 0
     for y, row in enumerate(board.board):
         for x, item in enumerate(row):
@@ -96,6 +125,7 @@ def test_eval_hole3():
     assert eval_hole(board) == 1
 
 def eval_hole(board):
+    # returns a count of how many one-tile holes there are on the board.
     count = 0
     for y, row in enumerate(board.board):
         for x, item in enumerate(row):
@@ -132,6 +162,7 @@ def test_eval_contrasting_adjacent():
     assert eval_contrasting_adjacent(board) == 4
 
 def eval_contrasting_adjacent(board):
+    # returns a count of chickens adjacent to another chicken of a differing type.
     count = 0
     for y, row in enumerate(board.board):
         for x, item in enumerate(row):
@@ -149,19 +180,21 @@ def eval_count_chickens(board):
 
 # Define a fitness function
 def fitness(board, weights):
-    edges_score = eval_edges(board)
-    contrasting_score = eval_contrasting_adjacent(board)
-    matching_adjacent_score = eval_matching_adjacent(board)
-    matching_seperated_score = eval_matching_seperated(board)
-    chickens_count_score = eval_count_chickens(board)
-    hole_score = eval_hole(board)
+    edges_score = eval_edges(board) + 0.001
+    contrasting_score = eval_contrasting_adjacent(board) + 0.001
+    matching_adjacent_score = eval_matching_adjacent(board) + 0.001
+    matching_seperated_score = eval_matching_seperated(board) + 0.001
+    chickens_count_score = eval_count_chickens(board) + 0.001
+    three_in_a_row_score = eval_three_in_a_row(board) + 0.001
+    hole_score = eval_hole(board) + 0.001
     total = 0
-    total += edges_score * weights[0]
-    total += contrasting_score * weights[1]
-    total += matching_adjacent_score * weights[2]
-    total += matching_seperated_score * weights[3]
+    total += weights[0] * edges_score ** weights[1]
+    total += weights[2] * contrasting_score ** weights[3]
+    total += weights[4] * matching_adjacent_score ** weights[5]
+    total += weights[6] * matching_seperated_score ** weights[7]
+    total += weights[8] * three_in_a_row_score ** weights[9]
     # total -= chickens_count_score * weights[4]
-    total += hole_score * weights[5]
+    total += weights[10] * hole_score ** weights[11]
     return total
 
 # def play_game(creature, iterations):
@@ -220,3 +253,4 @@ def mutate(creature1, creature2, rate):
 
 # if __name__ == '__main__':
 #     algorithm()
+

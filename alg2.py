@@ -2,6 +2,7 @@ import random
 import statistics
 import itertools
 import threading
+from concurrent.futures import ProcessPoolExecutor
 
 from game import get_move, Board
 from alg import fitness
@@ -15,6 +16,9 @@ class Generation():
        self.reproduce_percent = reproduce_percent
        self.avg_game_length = avg_game_length
        self.plot = LiveGenerationPlot(title="Chickens Saved By Top Creatures Per Generation")
+       # Created once and reused across generations -- spawning a fresh pool
+       # every generation would add avoidable process-startup overhead.
+       self.executor = ProcessPoolExecutor(max_workers=8)
 
     def begin(self):
         # Run the (slow) genetic algorithm loop on a background thread so it
@@ -29,13 +33,17 @@ class Generation():
         gen = [Creature() for i in range(self.population)]
         for i in range(self.generations):
             gen = self.run_generation(gen)
+        self.executor.shutdown()
 
     def run_generation(self, gen):
         print('run_generation')
-        creature_scores = []
 
-        for creature in gen:
-            creature_scores.append(run_game(creature, self.avg_game_length))
+        # Evaluates all creatures across the 8-process pool -- true
+        # parallelism across CPU cores, since run_game is pure computation
+        # and threads would just take turns on one core (GIL).
+        creature_scores = list(self.executor.map(
+            run_game, gen, itertools.repeat(self.avg_game_length)
+        ))
         
         top_creatures = sorted(creature_scores, reverse=True)[:int(self.reproduce_percent * self.population)]
         print(list([sc] for sc, chick in top_creatures))
